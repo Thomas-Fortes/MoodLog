@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-sage: #4CAF82;
+    --color-sage-light: #E8F5EE;
+    --color-coral: #FF7B6B;
+    --color-purple: #7C5CBF;
+    --color-cream: #FFFDF7;
+    --color-ink: #6B4F3A;
+    --color-muted: #9E8A7A;
+    --color-bg: #FBF8F4;
+  }
+
+  html {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+  }
+
+  body {
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: var(--color-sage-light);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-3xl shadow-warm p-6;
+  }
+
+  .card-cream {
+    @apply rounded-3xl shadow-warm p-6;
+    background-color: var(--color-cream);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full
+      font-nunito font-bold text-white transition-all duration-200
+      active:scale-95 select-none;
+    background-color: var(--color-sage);
+    box-shadow: 0 4px 20px rgba(76, 175, 130, 0.3);
+  }
+
+  .btn-primary:hover {
+    background-color: #3a9669;
+    box-shadow: 0 6px 24px rgba(76, 175, 130, 0.4);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full
+      font-nunito font-semibold transition-all duration-200
+      active:scale-95 select-none;
+    color: var(--color-muted);
+  }
+
+  .btn-ghost:hover {
+    background-color: var(--color-sage-light);
+    color: var(--color-sage);
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 rounded-2xl border-2 outline-none transition-all duration-200
+      font-nunito text-base;
+    background-color: var(--color-bg);
+    border-color: #E8E0D8;
+    color: var(--color-ink);
+  }
+
+  .input-field::placeholder {
+    color: var(--color-muted);
+  }
+
+  .input-field:focus {
+    border-color: var(--color-sage);
+    background-color: white;
+    box-shadow: 0 0 0 4px rgba(76, 175, 130, 0.12);
+  }
+
+  /* Journal textarea */
+  .journal-area {
+    @apply w-full outline-none resize-none leading-relaxed;
+    font-family: 'Lora', serif;
+    font-size: 1.0625rem;
+    color: var(--color-ink);
+    background: transparent;
+    caret-color: var(--color-sage);
+    min-height: 60vh;
+  }
+
+  .journal-area::placeholder {
+    color: #C4B5A5;
+  }
+
+  /* Blob background */
+  .blob {
+    @apply absolute rounded-full opacity-40 animate-blob;
+    filter: blur(60px);
+  }
+}
+
+@layer utilities {
+  .font-nunito { font-family: 'Nunito', sans-serif; }
+  .font-lora { font-family: 'Lora', serif; }
+
+  .text-sage { color: var(--color-sage); }
+  .text-coral { color: var(--color-coral); }
+  .text-ink { color: var(--color-ink); }
+  .text-muted { color: var(--color-muted); }
+  .text-purple-soft { color: var(--color-purple); }
+
+  .bg-sage { background-color: var(--color-sage); }
+  .bg-sage-light { background-color: var(--color-sage-light); }
+  .bg-cream { background-color: var(--color-cream); }
+  .bg-app { background-color: var(--color-bg); }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+}
