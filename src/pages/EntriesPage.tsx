@@ -68,8 +68,7 @@ export function EntriesPage() {
                 <div className="flex-1 min-w-0">
                   <p className="font-nunito text-xs text-muted">{dateStr}</p>
                   <p className="font-lora text-sm text-ink truncate mt-0.5">
-                    {/* Preview first line — text not loaded here for privacy */}
-                    Entrée du {dateStr}
+                    {date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
                 {entry.shared_mood && (

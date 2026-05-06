@@ -10,17 +10,24 @@ export function usePlant() {
   const { plant, setPlant } = useStore()
 
   const loadPlant = useCallback(async (userId: string) => {
-    const { data } = await supabase
-      .from('plants')
-      .select('*')
-      .eq('user_id', userId)
-      .single()
+    try {
+      const { data } = await supabase
+        .from('plants')
+        .select('*')
+        .eq('user_id', userId)
+        .single()
 
-    if (data) {
-      const updated = computeDormancy(data as Plant)
-      setPlant(updated)
+      if (data) {
+        const updated = computeDormancy(data as Plant)
+        setPlant(updated)
+      } else {
+        setPlant(null)
+      }
+      return data
+    } catch {
+      setPlant(null)
+      return null
     }
-    return data
   }, [setPlant])
 
   const createPlant = useCallback(async (userId: string, species: PlantSpecies) => {

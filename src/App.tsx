@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useStore } from './store/useStore'
 import { useAuth } from './hooks/useAuth'
@@ -9,29 +9,30 @@ import { HomePage } from './pages/HomePage'
 import { JournalPage } from './pages/JournalPage'
 import { MoodPage } from './pages/MoodPage'
 import { EntriesPage } from './pages/EntriesPage'
+import { EntryDetailPage } from './pages/EntryDetailPage'
 import { FriendGardenPage } from './pages/FriendGardenPage'
 import { ProfilePage } from './pages/ProfilePage'
 
 function AppRoutes() {
-  const { loading, userId } = useAuth()
+  const { loading: authLoading, userId } = useAuth()
   const { plant } = useStore()
   const { loadPlant } = usePlant()
+  // Distingue "on n'a pas encore vérifié en DB" de "pas de plante"
+  const [plantChecked, setPlantChecked] = useState(false)
 
   useEffect(() => {
-    if (userId && !plant) loadPlant(userId)
+    if (!userId) {
+      setPlantChecked(false)
+      return
+    }
+    // Toujours vérifier en DB, peu importe ce qu'il y a dans le store
+    loadPlant(userId).finally(() => setPlantChecked(true))
   }, [userId])
 
-  if (loading) {
-    return (
-      <div className="min-h-dvh bg-app flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-sage-light animate-pulse" />
-          <p className="font-lora italic text-muted text-sm">Chargement…</p>
-        </div>
-      </div>
-    )
-  }
+  // 1. Auth en cours
+  if (authLoading) return <Spinner />
 
+  // 2. Non connecté → auth
   if (!userId) {
     return (
       <Routes>
@@ -41,6 +42,10 @@ function AppRoutes() {
     )
   }
 
+  // 3. Connecté mais vérification DB en cours
+  if (!plantChecked) return <Spinner />
+
+  // 4. Connecté, pas de plante → onboarding
   if (!plant) {
     return (
       <Routes>
@@ -50,16 +55,27 @@ function AppRoutes() {
     )
   }
 
+  // 5. Tout est prêt → app complète
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/journal" element={<JournalPage />} />
       <Route path="/mood" element={<MoodPage />} />
       <Route path="/entries" element={<EntriesPage />} />
+      <Route path="/entries/:id" element={<EntryDetailPage />} />
       <Route path="/garden" element={<FriendGardenPage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+  )
+}
+
+function Spinner() {
+  return (
+    <div className="min-h-dvh bg-app flex flex-col items-center justify-center gap-4">
+      <div className="w-12 h-12 rounded-full bg-sage-light animate-pulse" />
+      <p className="font-lora italic text-muted text-sm">Ton jardin se prépare…</p>
+    </div>
   )
 }
 
