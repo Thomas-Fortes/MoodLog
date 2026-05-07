@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Profile, Plant, Entry, FriendWithPlant } from '../types'
+import type { Profile, Plant, Entry, FriendWithPlant, PendingInvite } from '../types'
 
 interface AppState {
   profile: Profile | null
@@ -8,12 +8,14 @@ interface AppState {
   todayEntry: Entry | null
   friends: FriendWithPlant[]
   pendingInviteCount: number
+  pendingInvites: PendingInvite[]
 
   setProfile: (p: Profile | null) => void
   setPlant: (p: Plant | null) => void
   setTodayEntry: (e: Entry | null) => void
   setFriends: (f: FriendWithPlant[]) => void
   setPendingInviteCount: (n: number) => void
+  setPendingInvites: (invites: PendingInvite[]) => void
   reset: () => void
 }
 
@@ -25,12 +27,14 @@ export const useStore = create<AppState>()(
       todayEntry: null,
       friends: [],
       pendingInviteCount: 0,
+      pendingInvites: [],
 
       setProfile: (profile) => set({ profile }),
       setPlant: (plant) => set({ plant }),
       setTodayEntry: (todayEntry) => set({ todayEntry }),
       setFriends: (friends) => set({ friends }),
       setPendingInviteCount: (pendingInviteCount) => set({ pendingInviteCount }),
+      setPendingInvites: (pendingInvites) => set({ pendingInvites }),
       reset: () =>
         set({
           profile: null,
@@ -38,6 +42,7 @@ export const useStore = create<AppState>()(
           todayEntry: null,
           friends: [],
           pendingInviteCount: 0,
+          pendingInvites: [],
         }),
     }),
     {

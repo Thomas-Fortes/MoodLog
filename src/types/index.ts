@@ -106,3 +106,14 @@ export interface FriendWithPlant {
   wateredToday: boolean
   pendingWatering?: boolean
 }
+
+export interface PendingInvite {
+  id: string
+  requester_id: string
+  created_at: string
+  requester: {
+    id: string
+    name: string
+    avatar_url: string | null
+  }
+}

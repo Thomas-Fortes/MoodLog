@@ -1,10 +1,10 @@
 import { useCallback, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../store/useStore'
-import type { FriendWithPlant } from '../types'
+import type { FriendWithPlant, PendingInvite } from '../types'
 
 export function useFriends(userId: string | null) {
-  const { friends, setFriends, setPendingInviteCount } = useStore()
+  const { friends, setFriends, setPendingInviteCount, setPendingInvites } = useStore()
 
   const loadFriends = useCallback(async () => {
     if (!userId) return
@@ -71,30 +71,50 @@ export function useFriends(userId: string | null) {
     setFriends(result)
   }, [userId, setFriends])
 
-  const loadPendingCount = useCallback(async () => {
+  const loadPendingInvites = useCallback(async () => {
     if (!userId) return
-    const { count } = await supabase
+
+    const { data, count } = await supabase
       .from('friendships')
-      .select('id', { count: 'exact', head: true })
+      .select(`
+        id, requester_id, created_at,
+        requester:profiles!requester_id(id, name, avatar_url)
+      `, { count: 'exact' })
       .eq('receiver_id', userId)
       .eq('status', 'pending')
+
     setPendingInviteCount(count ?? 0)
-  }, [userId, setPendingInviteCount])
+    setPendingInvites((data as unknown as PendingInvite[]) ?? [])
+  }, [userId, setPendingInviteCount, setPendingInvites])
 
+  // Recherche un utilisateur par email via la fonction SECURITY DEFINER
+  // (contourne la RLS qui bloquerait la recherche de non-amis)
   const sendInviteByEmail = useCallback(async (email: string) => {
-    const { data: target } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('email', email)
-      .single()
+    if (!userId) return { error: new Error('Non connecté') }
 
-    if (!target) return { error: new Error('Utilisateur introuvable') }
+    const { data: targets, error: rpcError } = await supabase
+      .rpc('find_user_by_email', { p_email: email })
 
-    return supabase.from('friendships').insert({
+    if (rpcError) return { error: new Error(rpcError.message) }
+
+    const target = targets?.[0]
+    if (!target) return { error: new Error('Aucun compte MoodLog trouvé pour cet email.') }
+
+    // Vérifier si une demande existe déjà
+    const { data: alreadyExists } = await supabase
+      .rpc('friendship_exists', { p_other_id: target.id })
+
+    if (alreadyExists) return { error: new Error('Une demande d\'ami existe déjà avec cet utilisateur.') }
+
+    const { error } = await supabase.from('friendships').insert({
       requester_id: userId,
       receiver_id: target.id,
       status: 'pending',
     })
+
+    if (error) return { error: new Error(error.message) }
+
+    return { error: null }
   }, [userId])
 
   const respondToInvite = useCallback(async (
@@ -107,8 +127,8 @@ export function useFriends(userId: string | null) {
       .eq('id', friendshipId)
 
     await loadFriends()
-    await loadPendingCount()
-  }, [loadFriends, loadPendingCount])
+    await loadPendingInvites()
+  }, [loadFriends, loadPendingInvites])
 
   const removeFriend = useCallback(async (friendId: string) => {
     if (!userId) return
@@ -137,7 +157,7 @@ export function useFriends(userId: string | null) {
   useEffect(() => {
     if (!userId) return
     loadFriends()
-    loadPendingCount()
+    loadPendingInvites()
 
     const channel = supabase
       .channel('garden-realtime')
@@ -151,10 +171,15 @@ export function useFriends(userId: string | null) {
         { event: 'INSERT', schema: 'public', table: 'entries' },
         () => loadFriends(),
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'friendships' },
+        () => { loadFriends(); loadPendingInvites() },
+      )
       .subscribe()
 
     return () => { supabase.removeChannel(channel) }
-  }, [userId, loadFriends, loadPendingCount])
+  }, [userId, loadFriends, loadPendingInvites])
 
   return {
     friends,

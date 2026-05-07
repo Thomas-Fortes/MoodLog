@@ -2,12 +2,13 @@ import { motion } from 'framer-motion'
 import { Layout } from '../components/layout/Layout'
 import { FriendPlantCard } from '../components/friends/FriendPlant'
 import { InvitePanel } from '../components/friends/InvitePanel'
+import { PendingInvitesPanel } from '../components/friends/PendingInvitesPanel'
 import { useStore } from '../store/useStore'
 import { useFriends } from '../hooks/useFriends'
 
 export function FriendGardenPage() {
-  const { profile } = useStore()
-  const { friends, waterPlant, sendInviteByEmail } = useFriends(profile?.id ?? null)
+  const { profile, pendingInvites } = useStore()
+  const { friends, waterPlant, sendInviteByEmail, respondToInvite } = useFriends(profile?.id ?? null)
 
   return (
     <Layout>
@@ -24,6 +25,12 @@ export function FriendGardenPage() {
             Les plantes de tes proches, sans jamais voir leur carnet.
           </p>
         </motion.div>
+
+        {/* Demandes d'amis reçues */}
+        <PendingInvitesPanel
+          invites={pendingInvites}
+          onRespond={respondToInvite}
+        />
 
         {/* Invite */}
         <div className="mb-6">
